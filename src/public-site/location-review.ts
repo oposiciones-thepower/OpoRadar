@@ -33,6 +33,19 @@ export function reviewedLocation(p: ApprovedRecord) {
       : p.region;
   const area = territory(reg, p.province, p.municipality, organism);
   if (p.coordinates) return { ...area, organism };
+  // VAERSA, annex I: all four destinations await the internal transfer process.
+  // Valencia is not an assigned municipality or province in this call.
+  if (
+    p.id === 'OPO-1635' &&
+    raw === 'Generalitat Valenciana / Grupo Vaersa' &&
+    p.municipality === 'Valencia' &&
+    p.province === 'Valencia' &&
+    p.published === '2026-10-15' &&
+    p.seats === 4 &&
+    p.portal.endsWith('/Oporadar/Bolsa.pdf')
+  ) {
+    return { ...area, organism, municipality: '', province: '' };
+  }
   const row = aliases[p.id];
   const match =
     row && [p.municipality, p.province, p.region, p.organism].every((v, i) => v === row[i])

@@ -225,3 +225,23 @@ test('every reviewed code resolves and belongs to one CCAA, never map a provinci
   assert.equal(records[0].municipality, 'Guadarrama');
   loadRows(entries);
 });
+test('VAERSA annex I has no assigned destination; a later assignment must supersede it', () => {
+  const row = {
+    ...item,
+    id: 'OPO-1635',
+    organism: 'Generalitat Valenciana / Grupo Vaersa',
+    region: 'Comunidad Valenciana',
+    municipality: 'Valencia',
+    province: 'Valencia',
+    published: '2026-10-15',
+    seats: 4,
+    portal: 'https://example.org/Oporadar/Bolsa.pdf',
+  };
+  loadRows([row]);
+  assert.equal(pointFor(records[0]), null);
+  assert.equal(records[0].province, '');
+  assert.equal(results('ccaa=Comunidad+Valenciana&cobertura=territorial').length, 1);
+  loadRows([{ ...row, municipality: 'Gandia' }]);
+  assert.ok(pointFor(records[0]));
+  loadRows(entries);
+});
