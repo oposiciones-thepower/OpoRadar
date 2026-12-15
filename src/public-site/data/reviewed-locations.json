@@ -1,0 +1,905 @@
+{
+ "OPO-347": [
+  "Palmas de Gran Canaria",
+  "",
+  "null",
+  "Palmas de Gran Canaria",
+  "35016"
+ ],
+ "OPO-348": [
+  "San Martín de la Vega",
+  "",
+  "null",
+  "San Martín de la Vega",
+  "28132"
+ ],
+ "OPO-351": [
+  "Torres de la Alameda",
+  "",
+  "null",
+  "Torres de la Alameda",
+  "28154"
+ ],
+ "OPO-352": [
+  "Pontevedra",
+  "",
+  "null",
+  "Pontevedra",
+  "36038"
+ ],
+ "OPO-377": [
+  "San Fernando de Henares",
+  "",
+  "null",
+  "San Fernando de Henares",
+  "28130"
+ ],
+ "OPO-379": [
+  "Gijón",
+  "",
+  "Asturias",
+  "Gijón",
+  "33024"
+ ],
+ "OPO-390": [
+  "Santander",
+  "Santander",
+  "null",
+  "Santander",
+  "39075"
+ ],
+ "OPO-413": [
+  "La Serna",
+  "Madrid",
+  "null",
+  "La Serna",
+  "28138"
+ ],
+ "OPO-421": [
+  "Peñarroya",
+  "Cordoba",
+  "null",
+  "Peñarroya",
+  "14052"
+ ],
+ "OPO-425": [
+  "Almonte",
+  "Madrid",
+  "null",
+  "Almonte",
+  "21005"
+ ],
+ "OPO-435": [
+  "Elorz",
+  "Navarra",
+  "null",
+  "Elorz",
+  "31088"
+ ],
+ "OPO-437": [
+  "Estella",
+  "Navarra",
+  "null",
+  "Estella",
+  "31097"
+ ],
+ "OPO-454": [
+  "Santafe",
+  "Granada",
+  "null",
+  "Granada",
+  "18175"
+ ],
+ "OPO-455": [
+  "Bergondo",
+  "",
+  "null",
+  "Bergondo",
+  "15008"
+ ],
+ "OPO-465": [
+  "Logroño",
+  "Logroño",
+  "null",
+  "La Rioja",
+  "26089"
+ ],
+ "OPO-481": [
+  "Amorebieta",
+  "Vizcaya",
+  "null",
+  "Amorebieta",
+  "48003"
+ ],
+ "OPO-483": [
+  "Palmas de Gran Canaria",
+  "Las Palmas",
+  "null",
+  "Palmas de Gran Canaria",
+  "35016"
+ ],
+ "OPO-491": [
+  "Sopelana",
+  "Vizcaya",
+  "null",
+  "Sopelana",
+  "48085"
+ ],
+ "OPO-504": [
+  "Dagazno de Arriba",
+  "Madrid",
+  "null",
+  "Dagazno de Arriba",
+  "28053"
+ ],
+ "OPO-510": [
+  "",
+  "Sevilla",
+  "null",
+  "San Lucar la Mayor ",
+  "41087"
+ ],
+ "OPO-514": [
+  "Torre de las Cotillas",
+  "Murcia",
+  "null",
+  "Torre de las Cotillas",
+  "30038"
+ ],
+ "OPO-523": [
+  "Pravia",
+  "",
+  "Asturias",
+  "Pravia",
+  "33051"
+ ],
+ "OPO-539": [
+  "Llucmajor",
+  "",
+  "Islas Baleares",
+  "Llucmajor",
+  "07031"
+ ],
+ "OPO-540": [
+  "Badajoz",
+  "",
+  "Extremadura",
+  "Badajoz",
+  "06015"
+ ],
+ "OPO-551": [
+  "Parla",
+  "",
+  "Madrid",
+  "Parla",
+  "28106"
+ ],
+ "OPO-552": [
+  "Pravia",
+  "",
+  "Asturias",
+  "Pravia",
+  "33051"
+ ],
+ "OPO-554": [
+  "Pozuelo de Alarcón",
+  "",
+  "Madrid",
+  "Pozuelo de Alarcón",
+  "28115"
+ ],
+ "OPO-555": [
+  "Torres de Cotillas",
+  "",
+  "Murcia",
+  "Torres de Cotillas",
+  "30038"
+ ],
+ "OPO-557": [
+  "Camargo",
+  "",
+  "Cantabria",
+  "Camargo",
+  "39016"
+ ],
+ "OPO-561": [
+  "Griñon",
+  "",
+  "Madrid",
+  "Griñon",
+  "28066"
+ ],
+ "OPO-563": [
+  "Sant Joan d,Alacant",
+  "Alicante",
+  "null",
+  "Sant Joan d,Alacant",
+  "03119"
+ ],
+ "OPO-565": [
+  "Molinos",
+  "Madrid",
+  "null",
+  "Molinos",
+  "28087"
+ ],
+ "OPO-566": [
+  "Molinos",
+  "Madrid",
+  "null",
+  "Molinos",
+  "28087"
+ ],
+ "OPO-588": [
+  "El Paso",
+  "La Palma",
+  "null",
+  "El Paso",
+  "38027"
+ ],
+ "OPO-597": [
+  "Avila",
+  "",
+  "null",
+  "Avila",
+  "05019"
+ ],
+ "OPO-613": [
+  "Villavicios de Odón",
+  "Madrid",
+  "null",
+  "Villavicios de Odón",
+  "28181"
+ ],
+ "OPO-615": [
+  "Reinosa",
+  "",
+  "Cantabria",
+  "Reinosa",
+  "39059"
+ ],
+ "OPO-625": [
+  "Bilbao",
+  "",
+  "null",
+  "Bilbao",
+  "48020"
+ ],
+ "OPO-626": [
+  "Eliana",
+  "Valencia",
+  "null",
+  "Eliana",
+  "46116"
+ ],
+ "OPO-632": [
+  "Santander",
+  "",
+  "null",
+  "Santander ",
+  "39075"
+ ],
+ "OPO-646": [
+  "San Agustin de Guadalix",
+  "Madrid",
+  "null",
+  "San Agustin de Guadalix",
+  "28129"
+ ],
+ "OPO-650": [
+  "Vitoria",
+  "Vitoria",
+  "null",
+  "Vitoria",
+  "01059"
+ ],
+ "OPO-657": [
+  "Pamplona",
+  "",
+  "Navarra",
+  "Pamplona",
+  "31201"
+ ],
+ "OPO-664": [
+  "Mallorca",
+  "Baleares",
+  "Islas Baleares",
+  "Mallorca",
+  "07040"
+ ],
+ "OPO-671": [
+  "Bilbao",
+  "",
+  "null",
+  "Bilbao",
+  "48020"
+ ],
+ "OPO-684": [
+  "Viso del Alcor",
+  "Sevilla",
+  "null",
+  "Viso del Alcor ",
+  "41102"
+ ],
+ "OPO-693": [
+  "Pedroso",
+  "Sevilla",
+  "null",
+  "Pedroso",
+  "41073"
+ ],
+ "OPO-697": [
+  "Navas de la Concepción",
+  "Sevilla",
+  "null",
+  "Navas de la Concepción",
+  "41066"
+ ],
+ "OPO-704": [
+  "Palacios y Villafranca",
+  "Sevilla",
+  "null",
+  "Palacios y Villafranca",
+  "41069"
+ ],
+ "OPO-720": [
+  "Viso del Alcor",
+  "Sevilla",
+  "null",
+  "Viso del Alcor",
+  "41102"
+ ],
+ "OPO-724": [
+  "Puebla de los Infantes",
+  "Sevilla",
+  "null",
+  "Puebla de los Infantes",
+  "41078"
+ ],
+ "OPO-729": [
+  "Cabezas de San Juan",
+  "Sevilla",
+  "null",
+  "Cabezas de San Juan",
+  "41020"
+ ],
+ "OPO-732": [
+  "Villanueva de Rio y Minas",
+  "Sevilla",
+  "null",
+  "Villanueva de Rio y Minas",
+  "41099"
+ ],
+ "OPO-733": [
+  "Algaba",
+  "Sevilla",
+  "null",
+  "Algaba",
+  "41007"
+ ],
+ "OPO-740": [
+  "Aceñuelas",
+  "Sevilla",
+  "null",
+  "Aceñuelas",
+  "41039"
+ ],
+ "OPO-752": [
+  "Santander",
+  "Santander",
+  "Cantabria",
+  "Santander",
+  "39075"
+ ],
+ "OPO-758": [
+  "Santander",
+  "Santander",
+  "Cantabria",
+  "Santander",
+  "39075"
+ ],
+ "OPO-766": [
+  "Puebla de Cazalla",
+  "Sevilla",
+  "Andalucía",
+  "Puebla de Cazalla",
+  "41077"
+ ],
+ "OPO-802": [
+  "Ontiyent",
+  "Valencia",
+  "Comunidad Valenciana",
+  "Ontiyent",
+  "46184"
+ ],
+ "OPO-811": [
+  "Barco de Valdeorras",
+  "Orense",
+  "Galicia",
+  "Barco de Valdeorras",
+  "32009"
+ ],
+ "OPO-812": [
+  "Milares",
+  "Valencia",
+  "Comunidad Valenciana",
+  "Milares",
+  "46167"
+ ],
+ "OPO-824": [
+  "Mahón",
+  "Baleares",
+  "Baleares",
+  "Mahón",
+  "07032"
+ ],
+ "OPO-826": [
+  "Torre Del Campo",
+  "Jaen",
+  "Andalucía",
+  "Torre Del Campo",
+  "23086"
+ ],
+ "OPO-827": [
+  "Tielmes de Tajuña",
+  "Madrid",
+  "Madrid",
+  "Tielmes de Tajuña",
+  "28146"
+ ],
+ "OPO-828": [
+  "Pobra Do Caramiñal",
+  "A Coruña",
+  "Galicia",
+  "Pobra Do Caramiñal",
+  "15067"
+ ],
+ "OPO-833": [
+  "Ejido",
+  "Almeria",
+  "Andalucía",
+  "Ejido",
+  "04902"
+ ],
+ "OPO-835": [
+  "Pobra Do Caramiñal",
+  "A Coruña",
+  "Galicia",
+  "Pobra Do Caramiñal",
+  "15067"
+ ],
+ "OPO-846": [
+  "Santafe",
+  "Granada",
+  "Andalucía",
+  "Santafe",
+  "18175"
+ ],
+ "OPO-853": [
+  "Les Roquetes",
+  "Barcelona",
+  "Cataluña",
+  "Les Roquetes",
+  "43133"
+ ],
+ "OPO-864": [
+  "Castellar de Santisteban",
+  "Jaen",
+  "Andalucía",
+  "Castellar de Santisteban",
+  "23025"
+ ],
+ "OPO-876": [
+  "Felantix",
+  "Baleares",
+  "Baleares",
+  "Felantix",
+  "07022"
+ ],
+ "OPO-1259": [
+  "Puebla de Montalbán",
+  "Toledo",
+  "Castilla La Mancha",
+  "Puebla de Montalbán",
+  "45136"
+ ],
+ "OPO-1262": [
+  "Ibiza",
+  "Baleares",
+  "Baleares",
+  "Ibiza",
+  "07026"
+ ],
+ "OPO-1265": [
+  "Santander",
+  "Santander",
+  "Cantabria",
+  "Santander",
+  "39075"
+ ],
+ "OPO-1266": [
+  "Dos Barrios",
+  "Toledo",
+  "Castilla La Mancha",
+  "Dos Barrios",
+  "45059"
+ ],
+ "OPO-1269": [
+  "Candelada",
+  "Ávila",
+  "Castilla y León",
+  "Candelada",
+  "05047"
+ ],
+ "OPO-1270": [
+  "Ruiloba",
+  "Santander",
+  "Cantabria",
+  "Ruiloba",
+  "39068"
+ ],
+ "OPO-1286": [
+  "Sierra deYeguas",
+  "Málaga",
+  "Andalucía",
+  "Sierra deYeguas",
+  "29088"
+ ],
+ "OPO-1322": [
+  "Monreal del Campo",
+  "Teruel",
+  "Galicia",
+  "Monreal del Campo",
+  "44153"
+ ],
+ "OPO-1330": [
+  "Villa del Pardo",
+  "Madrid",
+  "Madrid",
+  "Villa del Pardo",
+  "28171"
+ ],
+ "OPO-1337": [
+  "Noceda",
+  "León",
+  "Castilla y León",
+  "Noceda",
+  "24102"
+ ],
+ "OPO-1345": [
+  "Villablino",
+  "León",
+  "Andalucía",
+  "Villablino",
+  "24202"
+ ],
+ "OPO-1350": [
+  "Abanto Y Ciervana",
+  "Vizcaya",
+  "Pais Vasco",
+  "Abanto Y Ciervana",
+  "48002"
+ ],
+ "OPO-1378": [
+  "Mallorca",
+  "Baleares",
+  "Baleares",
+  "Mallorca",
+  "07040"
+ ],
+ "OPO-1401": [
+  "Almeria",
+  "Almeria",
+  "Galicia",
+  "Almeria",
+  "04013"
+ ],
+ "OPO-1404": [
+  "Trapagaran",
+  "Vizcaya",
+  "Pais Vasco",
+  "Trapagaran",
+  "48080"
+ ],
+ "OPO-1423": [
+  "Vila Joiosa",
+  "Alicante",
+  "Comunidad Valenciana",
+  " Vila Joiosa",
+  "03139"
+ ],
+ "OPO-1427": [
+  "Cangas De Morrazo",
+  "Pontevedra",
+  "Galicia",
+  "Cangas De Morrazo",
+  "36008"
+ ],
+ "OPO-1462": [
+  "Hornos de Segura",
+  "Jaen",
+  "Andalucía",
+  "Ayuntamiento de Hornos de Segura",
+  "23043"
+ ],
+ "OPO-1479": [
+  "Villanueva de la Torre",
+  "Guadalajara",
+  "Castilla y León",
+  "Ayuntamiento de Villanueva de la Torre",
+  "19319"
+ ],
+ "OPO-1566": [
+  "Noain",
+  "Navarra",
+  "Navarra",
+  "Noain",
+  "31088"
+ ],
+ "OPO-1567": [
+  "Llanos de Aridane",
+  "Tenerife",
+  "Canarias",
+  "Llanos de Aridane",
+  "38024"
+ ],
+ "OPO-1593": [
+  "Ejido",
+  "Almeria",
+  "Andalucía",
+  "Ejido",
+  "04902"
+ ],
+ "OPO-1594": [
+  "Garrovilla",
+  "Badajoz",
+  "Extremadura",
+  "Garrovilla",
+  "06058"
+ ],
+ "OPO-1628": [
+  "Peñarada de Bracamonte",
+  "Salamanca",
+  "Castilla y León",
+  "Peñarada de Bracamonte",
+  "37246"
+ ],
+ "OPO-1647": [
+  "Candelada",
+  "Ávila",
+  "Castilla y León",
+  "Ávila",
+  "05047"
+ ],
+ "OPO-1684": [
+  "Vall D, Alba",
+  "Castellón",
+  "Comunidad Valenciana",
+  "Vall D, Alba",
+  "12124"
+ ],
+ "OPO-1693": [
+  "Villa del Río",
+  "Cordoba",
+  "Galicia",
+  "Villa del Río",
+  "14066"
+ ],
+ "OPO-1719": [
+  "",
+  "Ciudad Real",
+  "Castilla-La Mancha",
+  "Ayuntamiento de La Solana",
+  "13079"
+ ],
+ "OPO-1720": [
+  "",
+  "Ciudad Real",
+  "Castilla-La Mancha",
+  "Ayuntamiento de Miguelturra",
+  "13056"
+ ],
+ "OPO-1722": [
+  "",
+  "Lugo",
+  "Galicia",
+  "Concello de Guitiriz",
+  "27022"
+ ],
+ "OPO-1723": [
+  "",
+  "Barcelona",
+  "Cataluña",
+  "Alcaldía del Ajuntament de Caldes de Montbui",
+  "08033"
+ ],
+ "OPO-1727": [
+  "",
+  "Badajoz",
+  "Extremadura",
+  "Ayuntamiento de Talavera la Real",
+  "06128"
+ ],
+ "OPO-1728": [
+  "",
+  "Badajoz",
+  "Extremadura",
+  "Ayuntamiento de Talavera la Real",
+  "06128"
+ ],
+ "OPO-1729": [
+  "",
+  "Bizkaia",
+  "País Vasco",
+  "Ayuntamiento de Lekeitio",
+  "48057"
+ ],
+ "OPO-1730": [
+  "",
+  "Lugo",
+  "Galicia",
+  "Ayuntamiento de Guitiriz",
+  "27022"
+ ],
+ "OPO-1731": [
+  "",
+  "Burgos",
+  "Castilla y León",
+  "Ayuntamiento de Espinosa de los Monteros",
+  "09124"
+ ],
+ "OPO-1734": [
+  "",
+  "Cadiz",
+  "Andalucía",
+  "Entidad Local Autónoma de Guadalcacín",
+  "11020"
+ ],
+ "OPO-1735": [
+  "",
+  "Cadiz",
+  "Andalucía",
+  "Entidad Local Autónoma de Guadalcacín",
+  "11020"
+ ],
+ "OPO-1736": [
+  "",
+  "Granada",
+  "Andalucía",
+  "Ayuntamiento de Huéscar",
+  "18098"
+ ],
+ "OPO-1737": [
+  "",
+  "Tarragona",
+  "Cataluña",
+  "Ayuntamiento de Tarragona, Instituto Municipal de Servicios Sociales",
+  "43148"
+ ],
+ "OPO-1738": [
+  "",
+  "Valencia",
+  "Comunitat Valenciana",
+  "Ayuntamiento de Albuixech",
+  "46014"
+ ],
+ "OPO-1740": [
+  "",
+  "Barcelona",
+  "Cataluña",
+  "Ayuntamiento de Sant Fruitós de Bages",
+  "08213"
+ ],
+ "OPO-1741": [
+  "",
+  "Guadalajara",
+  "Castilla-La Mancha",
+  "Ayuntamiento de Cabanillas del Campo",
+  "19058"
+ ],
+ "OPO-1743": [
+  "",
+  "Asturias",
+  "Principado de Asturias",
+  "Ayuntamiento de Corvera de Asturias",
+  "33020"
+ ],
+ "OPO-1766": [
+  "",
+  "Jaen",
+  "Andalucía",
+  "Ayuntamiento de Arjona",
+  "23006"
+ ],
+ "OPO-1772": [
+  "",
+  "Burgos",
+  "Castilla y León",
+  "Ayuntamiento de Peñaranda de Duero",
+  "09261"
+ ],
+ "OPO-1773": [
+  "",
+  "Caceres",
+  "Extremadura",
+  "Ayuntamiento de Navalmoral de la Mata",
+  "10131"
+ ],
+ "OPO-1774": [
+  "",
+  "Cantabria",
+  "Cantabria",
+  "Ayuntamiento de Cabezón de Liébana",
+  "39013"
+ ],
+ "OPO-1777": [
+  "",
+  "Castellón",
+  "Comunidad Valenciana",
+  "Ayuntamiento de Vall d’Alba",
+  "12124"
+ ],
+ "OPO-1779": [
+  "",
+  "Santa Cruz de Tenerife",
+  "Canarias",
+  "Ayuntamiento de Valle Gran Rey",
+  "38049"
+ ],
+ "OPO-1780": [
+  "",
+  "Barcelona",
+  "Cataluña",
+  "Ajuntament de Terrassa",
+  "08279"
+ ],
+ "OPO-1781": [
+  "",
+  "Gerona",
+  "Cataluña",
+  "Ajuntament d’Anglès",
+  "17008"
+ ],
+ "OPO-1782": [
+  "",
+  "Alicante",
+  "Comunidad Valenciana",
+  "Ayuntamiento de Altea",
+  "03018"
+ ],
+ "OPO-1783": [
+  "",
+  "Alicante",
+  "Comunidad Valenciana",
+  "Ayuntamiento de Altea",
+  "03018"
+ ],
+ "OPO-1784": [
+  "",
+  "Toledo",
+  "Castilla-La Mancha",
+  "Ayuntamiento de Madridejos",
+  "45087"
+ ],
+ "OPO-1785": [
+  "",
+  "Toledo",
+  "Castilla-La Mancha",
+  "Ayuntamiento de Madridejos",
+  "45087"
+ ],
+ "OPO-1786": [
+  "",
+  "Barcelona",
+  "Catalunya",
+  "Ajuntament de Montcada i Reixac",
+  "08125"
+ ],
+ "OPO-1800": [
+  "",
+  "Orense",
+  "Galicia",
+  "Ayuntamiento de Verín",
+  "32085"
+ ]
+}

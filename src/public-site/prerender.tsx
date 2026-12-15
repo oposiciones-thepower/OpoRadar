@@ -17,3 +17,12 @@ export {pointFor,validZone,encodeZone,decodeZone,insideZone,decodeBounds,geograp
 export {institutionKind,governmentScope,discoveryResults,publicCategory,categoryNeedsReview} from './discovery';
 
 export {comparisonTrayVisible} from './discovery';
+
+export {parseApprovedCatalogue,publicUrl,publicationLabel} from './approved-contract';
+export {ApprovedCatalogueClient,storedIds} from './approved-client';
+export {productionMode,approvedMode,applyApprovedCatalogue,todayMadrid,isApplicationOpen,catalogueVersion,catalogueGeneratedAt} from './catalogue';
+
+export {programmeEvidence} from './features';
+
+export {municipalityReference,municipalityReferenceMetadata} from './municipality-reference';
+export {radarResults} from './Radar';export {clusterPins} from './clusters';
