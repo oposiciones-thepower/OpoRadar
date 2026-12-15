@@ -25,3 +25,4 @@ export {productionMode,approvedMode,applyApprovedCatalogue,todayMadrid,isApplica
 export {programmeEvidence} from './features';
 
 export {municipalityReference,municipalityReferenceMetadata} from './municipality-reference';
+export {radarResults} from './Radar';export {clusterPins} from './clusters';
