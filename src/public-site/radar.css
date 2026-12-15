@@ -889,7 +889,7 @@
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-.r-chips button:last-child {
+.r-chips button.r-reset {
   background: none;
   color: var(--r-muted);
   text-decoration: underline;
@@ -1880,9 +1880,7 @@
 .r-row > button:hover {
   color: var(--r-green);
 }
-.r-site:has(.geo-map-drawing) .r-head {
-  z-index: 0;
-}
+
 .r-map:has(.geo-map-drawing) {
   z-index: 19;
 }
@@ -2091,4 +2089,47 @@
   padding: 0;
   background: transparent;
   font-size: 14px;
+}
+
+.r-chips .r-share {
+  margin-left: auto;
+  background: white;
+  border: 1px solid #ccded6;
+  white-space: nowrap;
+  min-height: 40px;
+}
+.r-url {
+  width: min(360px, 100%);
+  border: 1px solid #89bfa8;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 16px;
+}
+.r-chips .r-share:hover {
+  color: #00634c;
+  background: #eef9f4;
+}
+@media (max-width: 760px) {
+  .r-chips .r-share {
+    margin-left: 0;
+  }
+  .r-chips button,
+  .r-chips button.r-reset,
+  .r-chips .r-share {
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+  .r-map .r-empty > p {
+    font-size: 14px;
+  }
+}
+@container (max-width:355px) {
+  .r-bar .r-doc svg:first-child {
+    display: none;
+  }
+  .r-bar .r-doc {
+    min-width: 32px;
+    justify-content: center;
+    gap: 0;
+  }
 }

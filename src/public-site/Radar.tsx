@@ -89,7 +89,8 @@ const links = (p: Process) => {
   const add = (href: string, label: string) => {
     if (href && !used.has(href)) {
       used.add(href);
-      out.push({ label, href });
+      const fullBulletin = /\/(?:CM_Boletin_BOCM|pdftotal)\//i.test(new URL(href).pathname);
+      out.push({ label: fullBulletin && label === 'Bases' ? 'Bases en boletín' : label, href });
     }
   };
   const priority = (label: string) => (label === 'Bases' ? 0 : label === 'Convocatoria' ? 1 : 2);
@@ -483,7 +484,11 @@ function DocumentLink({ href, label }: { href: string; label: string }) {
   return (
     <a className="r-doc" href={href} target="_blank" rel="noreferrer">
       <FileText size={16} />
-      {label === 'Fuente oficial' ? (
+      {label === 'Bases en boletín' ? (
+        <span>
+          Bases<span className="r-long"> en boletín</span>
+        </span>
+      ) : label === 'Fuente oficial' ? (
         <span>
           Fuente<span className="r-long"> oficial</span>
         </span>
@@ -874,7 +879,10 @@ function Explorer() {
                 {formatFilter(key, v)} <X size={14} />
               </button>
             ))}
-            <button onClick={clear}>Limpiar filtros</button>
+            <button className="r-reset" onClick={clear}>
+              Limpiar filtros
+            </button>
+            <Share key={loc.search} label={zone ? 'Compartir zona' : 'Compartir búsqueda'} />
           </div>
         )}
         <div className="r-counts">
@@ -1099,10 +1107,28 @@ function Checklist({ p }: { p: Process }) {
     </section>
   );
 }
-function Share() {
+function Share({ label = 'Copiar enlace' }: { label?: string }) {
   const [copy, set] = useState('');
+  useEffect(() => {
+    if (copy !== 'Enlace copiado') return;
+    const id = window.setTimeout(() => set(''), 3000);
+    return () => window.clearTimeout(id);
+  }, [copy]);
+  if (copy.startsWith('http'))
+    return (
+      <input
+        className="r-url"
+        readOnly
+        aria-label="Selecciona y copia este enlace"
+        autoFocus
+        value={copy}
+        onFocus={(e) => e.target.select()}
+        onBlur={() => set('')}
+      />
+    );
   return (
     <button
+      aria-live="polite"
       className="r-share"
       onClick={async () => {
         try {
@@ -1114,7 +1140,7 @@ function Share() {
       }}
     >
       <Copy size={16} />
-      {copy || 'Copiar enlace'}
+      {copy || label}
     </button>
   );
 }
@@ -1185,7 +1211,7 @@ function Detail() {
           <div className="r-actions">
             <Save full p={p} />
             <Compare p={p} />
-            <Share />
+            <Share key={p.id} />
           </div>
           <section className="r-deadline">
             <CalendarDays />
