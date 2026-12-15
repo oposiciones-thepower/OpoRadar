@@ -168,6 +168,8 @@ test('upstream corrections, disappearance, withdrawal and reuse of ids defeat an
   const row = publicRow('OPO-1758');
   for (const change of [
     { type: 'oferta' },
+    { publicNote: 'Plazo suspendido' },
+    { access: 'Promoción interna' },
     { organism: 'Otro' },
     { seats: 1 },
     { published: '2026-12-01' },
@@ -244,4 +246,70 @@ test('VAERSA annex I has no assigned destination; a later assignment must supers
   loadRows([{ ...row, municipality: 'Gandia' }]);
   assert.ok(pointFor(records[0]));
   loadRows(entries);
+});
+
+test('22 documented notices: 7 explicit deadlines, 10 calculations and 5 unknown final days', () => {
+  loadRows(Object.keys(verified).map(publicRow));
+  const groups = (basis) => records.filter((p) => p.windowReview?.basis === basis);
+  assert.deepEqual(
+    ['literal', 'computed', 'rule'].map((k) => groups(k).length),
+    [7, 10, 5],
+  );
+  assert.deepEqual(
+    groups('rule').map((p) => p.id),
+    ['OPO-1773', 'OPO-1774', 'OPO-1777', 'OPO-1778', 'OPO-1800'],
+  );
+  const ben = records.find((p) => p.id === 'OPO-1776');
+  assert.equal(ben.windowReview.source, 'https://benissa.sedelectronica.es/board');
+  assert.equal(ben.applicationStart, '2026-12-03');
+  assert.equal(ben.applicationEnd, '2027-01-04');
+  assert(isApplicationOpen(ben, '2027-01-04'));
+  assert(!isApplicationOpen(ben, '2027-01-05'));
+  const angles = records.find((p) => p.id === 'OPO-1781');
+  assert.equal(angles.applicationEnd, '2026-12-28');
+  assert.equal(angles.applicationStart, '2026-12-09');
+  assert.match(angles.windowReview.source, /BOE-A-2026-25780/);
+  assert.equal(results('bases=1&temario=1').length, 22);
+  for (const p of records) {
+    const g = p.guide;
+    assert(g.qualification && g.instructions && g.common && g.specific);
+    for (const link of [g.bases, g.program, g.application, ...g.extra.map((d) => d.href)])
+      assert.equal(new URL(link).protocol, 'https:');
+    if (g.bases === g.program) assert.ok(g.page);
+    const html = render('/convocatorias/' + p.id.toLowerCase());
+    assert.match(html, /Bases oficiales/);
+    assert.match(html, /Temario/);
+    assert.match(html, /Preparas la AGE/);
+    if (p.windowReview.basis !== 'literal') assert.doesNotMatch(html, /Añadir cierre al calendario/);
+    if (g.allocation)
+      assert.equal(
+        g.allocation.match(/\d+/g).reduce((sum, n) => sum + Number(n), 0),
+        p.seats,
+      );
+  }
+  assert.match(render('/convocatorias/opo-1806'), /423 libres/);
+  assert.match(render('/convocatorias/opo-1809'), /71 libres/);
+  assert.match(render('/convocatorias/opo-1776'), /Solo promoción interna/);
+  loadRows(entries);
+});
+test('withdrawn or changed documents never inherit a guide or application link', () => {
+  const row = publicRow('OPO-1776');
+  for (const patch of [
+    { seats: 2 },
+    { portal: 'https://example.org/other' },
+    { documents: [{ label: 'Anulación', text: '', links: [] }] },
+  ]) {
+    loadRows([{ ...row, ...patch }]);
+    assert.equal(records[0].guide, undefined);
+    assert.equal(results('temario=1').length, 0);
+    assert.doesNotMatch(render('/convocatorias/opo-1776'), /6882\/2026/);
+  }
+  loadRows(entries);
+});
+test('regional and municipal links have real local pages with no redirects', () => {
+  loadRows(entries);
+  assert.match(render('/oposiciones/madrid'), /Explora por municipio/);
+  assert.match(render('/oposiciones/madrid/guadarrama'), /Oposiciones administrativas.*Guadarrama/);
+  assert.doesNotMatch(render('/oposiciones/madrid/guadarrama'), /Junta de Andalucía/);
+  assert.equal(results('temario=1').length, 0);
 });

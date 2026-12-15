@@ -2272,3 +2272,236 @@
     white-space: nowrap;
   }
 }
+
+/* Plazos, documentos y seguimiento */
+.r-site .r-allocation {
+  margin: 10px 0 12px;
+  color: #24564e;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.55;
+}
+.r-detail .r-allocation {
+  font-size: 16px;
+}
+.r-guide {
+  margin: 32px 0;
+}
+.r-guide .r-warning {
+  border-left: 3px solid #c4832c;
+  padding: 12px 16px;
+  margin: 14px 0;
+  background: #fff8e9;
+  color: #654415;
+}
+.r-guide .r-facts {
+  margin: 3px 0 18px;
+  grid-template-columns: 1.4fr 1fr;
+}
+.r-guide small {
+  margin-top: 7px;
+}
+.r-resources,
+.r-local-counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.r-site .r-resources a,
+.r-site .r-apply a,
+.r-site .r-calendar,
+.r-site .r-place-link,
+.r-site .r-age a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 750;
+  color: #00634d;
+  min-height: 42px;
+}
+.r-site .r-place-link {
+  margin: 0 12px;
+}
+.r-site .r-resources a {
+  padding: 14px 16px;
+  border: 1px solid #accdc1;
+  border-radius: 12px;
+}
+.r-site .r-resources a svg:last-child {
+  margin-left: auto;
+}
+.r-site .r-resources a:hover,
+.r-local-counts a:hover {
+  background: #e8f7f0;
+}
+.r-apply,
+.r-updates,
+.r-age {
+  padding: 23px;
+  border-radius: 18px;
+  background: var(--soft);
+  margin-top: 22px;
+}
+.r-site .r-apply a {
+  margin-top: 16px;
+  background: #006f56;
+  border-radius: 10px;
+  color: white;
+  padding: 11px 16px;
+}
+.r-site .r-apply a:hover {
+  background: var(--deep);
+}
+.r-age {
+  margin: 0;
+}
+.r-age h3 {
+  margin: 18px 0 0;
+  font-size: 15px;
+}
+.r-age small {
+  margin: 15px 0 7px;
+}
+.r-site .r-age a {
+  min-height: 0;
+  margin: 6px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.r-age p a {
+  display: inline !important;
+}
+.r-detail .r-calendar {
+  margin-top: 8px;
+  border-top: 1px solid #b3d8c8;
+  padding-top: 10px;
+  text-align: left;
+}
+.r-site .r-calendar:hover,
+.r-site .r-place-link:hover {
+  text-decoration: underline;
+}
+.r-updates {
+  margin: 0 0 22px;
+}
+.r-updates h2 {
+  font-size: 21px;
+}
+.r-updates p {
+  font-size: 15px;
+  margin-top: 8px;
+  color: var(--r-muted);
+}
+.r-updates div,
+.r-town-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  padding-top: 15px;
+}
+.r-updates a,
+.r-site .r-updates button,
+.r-town-links a {
+  font-size: 15px;
+  font-weight: 750;
+  color: #00634d;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.r-site .r-updates button {
+  margin-left: auto;
+}
+.r-local-counts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 26px 0;
+}
+.r-site .r-local-counts a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid var(--r-edge);
+  border-radius: 16px;
+  padding: 18px 20px;
+  font-weight: 700;
+}
+.r-local-counts b {
+  font-size: 27px;
+  color: #00634d;
+}
+.r-local-counts svg {
+  margin-left: auto;
+}
+.r-place .r-grid {
+  margin: 16px 0 24px;
+}
+.r-place h2 {
+  margin: 34px 0 14px;
+}
+.r-site .r-shortcuts {
+  flex-wrap: wrap;
+}
+.r-age,
+.r-apply,
+.r-resources a,
+.r-facts dd,
+.r-sources a div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .r-detail aside .r-age {
+    grid-column: 1/-1;
+  }
+  .r-site .r-local-counts a {
+    padding: 12px;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .r-local-counts svg {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .r-resources,
+  .r-guide .r-facts,
+  .r-local-counts {
+    grid-template-columns: 1fr;
+  }
+  .r-site .r-local-counts a {
+    gap: 15px;
+  }
+  .r-local-counts svg {
+    display: block;
+  }
+  .r-age,
+  .r-apply,
+  .r-updates {
+    padding: 18px;
+  }
+  .r-site .r-updates button {
+    margin: 0;
+  }
+  .r-site .r-place-link {
+    margin: 0 0 12px;
+  }
+  .r-site .r-deadline {
+    padding: 17px;
+    gap: 8px;
+  }
+  .r-deadline > svg {
+    display: none;
+  }
+  .r-site .r-age {
+    grid-column: auto;
+  }
+  .r-detail aside {
+    grid-template-columns: 1fr;
+  }
+  .r-site .r-bar {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+}

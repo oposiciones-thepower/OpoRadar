@@ -38,6 +38,8 @@ import {
   municipalities,
   normalize,
   processPath,
+  family,
+  familyLabel,
   regionSlug,
   slug,
   isApplicationOpen,
@@ -50,6 +52,8 @@ import { trainingUrl } from './ProductionActions';
 import { approvedClient } from './approved-runtime';
 import type { CatalogueState } from './approved-client';
 import { filterRecords, isoDate, deadline, detailFor } from './journey';
+import { ApplicationGuide, CalendarLink, StudyGuide } from './ApplicationGuide';
+import { SavedUpdates, useSavedBaseline, clearReview } from './SavedUpdates';
 import { relatedProcesses } from './review';
 import { discoveryResults, institutionOptions, scopeOptions } from './discovery';
 import { reach } from './location-review';
@@ -122,6 +126,21 @@ const links = (p: Process) => {
       out.push({ label: fullBulletin && label === 'Bases' ? 'Bases en boletín' : label, href });
     }
   };
+  if (p.guide) {
+    used.add(p.guide.bases);
+    used.add(p.guide.application);
+    used.add(p.guide.program);
+    for (const ref of p.guide.extra) add(ref.href, ref.label);
+    for (const d of p.documents) {
+      if (d.label === 'Bases' || d.label === 'Temario') continue;
+      for (const href of d.links) add(href, d.label);
+    }
+    // A portal is sometimes a complete bulletin or an obsolete viewer.
+    // Keep distinct official documents, not placeholder indexes.
+    if (!out.length && p.portal && p.portal !== p.guide.bases && p.portal !== p.windowReview?.source)
+      add(p.portal, 'Publicación oficial');
+    return out;
+  }
   const priority = (label: string) => (label === 'Bases' ? 0 : label === 'Convocatoria' ? 1 : 2);
   for (const d of [...p.documents].sort((a, b) => priority(a.label) - priority(b.label)))
     for (const href of d.links) add(href, d.label);
@@ -500,7 +519,10 @@ function Save({ p, full = false }: { p: Process; full?: boolean }) {
       aria-label={(on ? 'Quitar de guardadas: ' : 'Guardar: ') + p.category + ' · ' + p.organism}
       aria-pressed={on}
       title={on ? 'Quitar de guardadas' : 'Guardar ficha'}
-      onClick={() => toggle(p.id)}
+      onClick={() => {
+        if (on) clearReview(p.id);
+        toggle(p.id);
+      }}
     >
       <Bookmark size={19} fill={on ? 'currentColor' : 'none'} />
       {full && (on ? 'Guardada' : 'Guardar')}
@@ -550,8 +572,9 @@ function DocumentLink({ href, label }: { href: string; label: string }) {
 }
 function Card({ p, locate, selected = false }: { p: Process; locate?: () => void; selected?: boolean }) {
   const loc = useLocation();
-  const doc =
-    p.windowReview && isApplicationOpen(p)
+  const doc = p.guide
+    ? { label: 'Temario' + (p.guide.page ? ' · p. ' + p.guide.page : ''), href: p.guide.program }
+    : p.windowReview && isApplicationOpen(p)
       ? { label: 'Ver plazo', href: p.windowReview.source }
       : links(p)[0];
   return (
@@ -591,6 +614,7 @@ function Card({ p, locate, selected = false }: { p: Process; locate?: () => void
           {closingText(p)}
         </span>
       </div>
+      {p.guide?.allocation && <p className="r-allocation">{p.guide.allocation}</p>}
       <div className="r-bar">
         <Compare p={p} />
         {doc && <DocumentLink {...doc} />}
@@ -773,6 +797,7 @@ const filters: Record<string, readonly (readonly string[])[]> = {
     ['cierre', 'Fecha de cierre'],
   ],
 };
+const hasProgram = (p: Process) => p.documents.some((d) => d.label === 'Temario' && d.links.length > 0);
 const hasBases = (p: Process) => p.documents.some((d) => d.label === 'Bases' && d.links.length > 0);
 const formatFilter = (key: string, v: string) =>
   filters[key]?.find((o) => o[0] === v)?.[1] ||
@@ -781,6 +806,7 @@ const formatFilter = (key: string, v: string) =>
       zona: 'Zona dibujada',
       vista: 'Área del mapa',
       bases: 'Con bases',
+      temario: 'Con temario',
       bolsa: 'Bolsas con examen',
     } as Record<string, string>
   )[key] ||
@@ -801,6 +827,7 @@ export function radarResults(params: URLSearchParams) {
   return discoveryResults(filterRecords(next), next).filter((p) => {
     if ((region && territoryOf(p) !== region) || (alias && territoryOf(p) !== alias)) return false;
     if (next.get('cobertura') === 'territorial' && pointFor(p)) return false;
+    if (next.get('temario') && !hasProgram(p)) return false;
     if ((next.get('bases') && !hasBases(p)) || (next.get('bolsa') && p.processKind !== 'bolsa')) return false;
     switch (next.get('plazo')) {
       case 'pendiente':
@@ -827,7 +854,16 @@ function Explorer() {
   const [expanded, expand] = useState(false),
     [selected, select] = useState(''),
     [limit, more] = useState(12);
-  const view = get('modo') === 'lista' ? 'lista' : 'mapa';
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 760px)');
+    const sync = () => setCompact(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+  const view =
+    get('modo') === 'lista' || (!get('modo') && compact && !get('zona') && !get('vista')) ? 'lista' : 'mapa';
   const date = useMadridDay();
   const base = useMemo(() => radarResults(params), [records, params, date]);
   const inPeriod = useMemo(() => {
@@ -961,6 +997,14 @@ function Explorer() {
             <label>
               <input
                 type="checkbox"
+                checked={!!get('temario')}
+                onChange={(e) => change('temario', e.target.checked ? '1' : '')}
+              />
+              Con temario
+            </label>
+            <label>
+              <input
+                type="checkbox"
                 checked={!!get('bolsa')}
                 onChange={(e) => change('bolsa', e.target.checked ? '1' : '')}
               />
@@ -1003,6 +1047,13 @@ function Explorer() {
             <button aria-pressed={!!get('bases')} onClick={() => change('bases', get('bases') ? '' : '1')}>
               <FileText size={15} />
               Con bases
+            </button>
+            <button
+              aria-pressed={!!get('temario')}
+              onClick={() => change('temario', get('temario') ? '' : '1')}
+            >
+              <GraduationCap size={16} />
+              Con temario
             </button>
             {(['libre', 'interna'] as const).map((key) => (
               <button
@@ -1207,9 +1258,14 @@ function Places() {
             <Link className="r-btn" to={hrefFor({ ccaa: active })}>
               Ver {count(subset.length)}
             </Link>
+            {subset.length > 0 && (
+              <Link className="r-place-link" to={'/oposiciones/' + regionSlug(active)}>
+                Resumen de {active} <ChevronRight size={16} />
+              </Link>
+            )}
             <div>
               {towns.map((t) => (
-                <Link key={t} to={hrefFor({ ccaa: active, municipio: t })}>
+                <Link key={t} to={'/oposiciones/' + regionSlug(active) + '/' + slug(t)}>
                   {t}
                   <ChevronRight size={15} />
                 </Link>
@@ -1228,15 +1284,106 @@ function PlaceRoute() {
   const region = regions.find((s) => regionSlug(s) === r || slug(s) === r);
   const town =
     city && records.find((p) => territoryOf(p) === region && slug(p.municipality) === city)?.municipality;
-  const nav = useNavigate();
-  useEffect(() => {
-    if (region && (!city || town))
-      nav(
-        hrefFor({ ccaa: region, ...(town ? { municipio: town } : {}), ...(body ? { cuerpo: body } : {}) }),
-        { replace: true },
-      );
-  }, [region, town, city, body, nav]);
-  return <Places />;
+  if (!region || (city && !town) || (body && !['administrativo', 'auxiliar-administrativo'].includes(body)))
+    return <Places />;
+  const target = { ccaa: region, ...(town ? { municipio: town } : {}), ...(body ? { cuerpo: body } : {}) };
+  const rows = records.filter(
+    (p) => territoryOf(p) === region && (!town || p.municipality === town) && (!body || family(p) === body),
+  );
+  const open = rows.filter((p) => isApplicationOpen(p)).sort(byClose);
+  const offers = rows.filter(offer);
+  const top = open.length ? open : [...rows].sort(byNewest);
+  const place = town || region;
+  const neighbour = town
+    ? records
+        .filter(
+          (p) =>
+            territoryOf(p) === region &&
+            p.municipality !== town &&
+            isApplicationOpen(p) &&
+            accessKind(p) === 'libre' &&
+            (!body || family(p) === body),
+        )
+        .sort(byClose)
+    : [];
+  return (
+    <section className="r-wrap r-page r-place">
+      <Link
+        className="r-back"
+        to={town ? '/oposiciones/' + regionSlug(region) : '/localidades?ccaa=' + encodeURIComponent(region)}
+      >
+        <ChevronLeft size={16} />
+        {town ? region : 'Localidades'}
+      </Link>
+      <h1>
+        {body ? familyLabel(body) : 'Oposiciones administrativas'} en {place}
+      </h1>
+      <p>
+        {count(rows.length)} en el catálogo a {day(todayMadrid())}. Una oferta anuncia plazas, pero no abre
+        por sí sola el plazo de inscripción.
+      </p>
+      <div className="r-local-counts">
+        {[
+          [rows.length, 'Todas las fichas', {}],
+          [open.length, 'En plazo', { plazo: 'abierto', orden: 'cierre' }],
+          [offers.length, 'Ofertas', { tipo: 'oferta' }],
+        ].map(([n, label, q]) => (
+          <Link
+            key={String(label)}
+            to={hrefFor({ ...target, ...(q as Record<string, string>), modo: 'lista' })}
+          >
+            <b>{String(n)}</b>
+            {String(label)}
+            <ChevronRight size={17} />
+          </Link>
+        ))}
+      </div>
+      <h2>{open.length ? 'Inscripción abierta' : 'Últimas publicaciones'}</h2>
+      {!open.length && <p>No hay inscripciones abiertas verificadas para esta selección.</p>}
+      <div className="r-grid">
+        {top.slice(0, 3).map((p) => (
+          <Card p={p} key={p.id} />
+        ))}
+      </div>
+      <Link className="r-btn" to={hrefFor({ ...target, modo: 'lista' })}>
+        Ver {count(rows.length)} en el buscador
+      </Link>
+      {!!neighbour.length && (
+        <>
+          <h2>Otras opciones de turno libre en {region}</h2>
+          <div className="r-grid">
+            {neighbour.slice(0, 3).map((p) => (
+              <Card p={p} key={p.id} />
+            ))}
+          </div>
+        </>
+      )}
+      {!town && (
+        <>
+          <h2>Explora por municipio</h2>
+          <div className="r-town-links">
+            {unique(rows.map((p) => p.municipality)).map((t) => (
+              <Link key={t} to={'/oposiciones/' + regionSlug(region) + '/' + slug(t)}>
+                {t}
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+const byClose = (a: Process, b: Process) =>
+  (deadline(a) || '9999').localeCompare(deadline(b) || '9999') || byNewest(a, b);
+function alternatives(p: Process) {
+  const rank = (q: Process) =>
+    p.province && q.province === p.province ? 0 : territoryOf(p) === territoryOf(q) ? 1 : 2;
+  return records
+    .filter(
+      (q) => q.id !== p.id && family(q) === family(p) && accessKind(q) === 'libre' && isApplicationOpen(q),
+    )
+    .sort((a, b) => rank(a) - rank(b) || byClose(a, b))
+    .slice(0, 3);
 }
 function Checklist({ p }: { p: Process }) {
   const key = 'oporadar-tareas-' + p.id;
@@ -1334,7 +1481,7 @@ function Detail() {
   const p = records.find((p) => processPath(p) === '/convocatorias/' + processSlug);
   const back =
     typeof loc.state?.back === 'string' &&
-    /^\/(?:convocatorias|guardadas|comparar)(?:\?|\/|$)/.test(loc.state.back)
+    /^\/(?:convocatorias|guardadas|comparar|oposiciones)(?:\?|\/|$)/.test(loc.state.back)
       ? loc.state.back
       : '/convocatorias';
   if (!p)
@@ -1347,7 +1494,8 @@ function Detail() {
       </div>
     );
   const sources = links(p),
-    next = relatedProcesses(p),
+    activeAlternatives = alternatives(p),
+    next = activeAlternatives.length ? activeAlternatives : relatedProcesses(p),
     end = deadline(p),
     closed = summary(p) === 'Plazo cerrado';
   const facts = [
@@ -1355,7 +1503,7 @@ function Detail() {
     ['Plazas', seats(p)],
     ['Localización', where(p)],
     ['Acceso', !p.access || /verificar|no disponible/i.test(p.access) ? 'Consultar las bases' : p.access],
-    ['Titulación', detailFor(p).qualification?.value || 'Consultar las bases'],
+    ...(!p.guide ? [['Titulación', detailFor(p).qualification?.value || 'Consultar las bases']] : []),
     [
       'Examen',
       p.examDate
@@ -1374,13 +1522,16 @@ function Detail() {
           ? 'a guardadas'
           : back.startsWith('/comparar')
             ? 'al comparador'
-            : 'al buscador'}
+            : back.startsWith('/oposiciones')
+              ? 'a la zona'
+              : 'al buscador'}
       </Link>
       <div className="r-detail">
         <div>
           <div className="r-meta">
             <Tag p={p} />
             <span>{p.id}</span>
+            {accessKind(p) !== 'pendiente' && <strong>{p.access}</strong>}
           </div>
           <h1>
             {seats(p)}
@@ -1391,6 +1542,7 @@ function Detail() {
             <Building2 size={19} />
             {p.organism}
           </p>
+          {p.guide?.allocation && <p className="r-allocation">{p.guide.allocation}</p>}
           <div className="r-actions">
             <Save full p={p} />
             <Compare p={p} />
@@ -1418,6 +1570,7 @@ function Detail() {
                     Consultar el plazo oficial <ExternalLink size={15} />
                   </a>
                   <small>Revisión documental: 15/12/2026</small>
+                  <CalendarLink p={p} />
                 </>
               ) : (
                 <p>
@@ -1432,25 +1585,28 @@ function Detail() {
               )}
             </div>
           </section>
-          <section className="r-sources" id="documentos">
-            <h2>Documentos oficiales</h2>
-            {sources.map(({ href, label }) => (
-              <a target="_blank" rel="noreferrer" key={href} href={href}>
-                <FileText size={22} />
-                <div>
-                  <b>{label}</b>
-                  <small>{new URL(href).hostname}</small>
-                </div>
-                <ExternalLink size={17} />
-              </a>
-            ))}
-            {!sources.length && (
-              <p>No hay enlaces publicados en esta ficha. Consulta el portal de empleo de {p.organism}.</p>
-            )}
-            {!offer(p) && !hasBases(p) && sources.length > 0 && (
-              <small>Sin enlace directo a las bases. Comprueba los documentos del organismo.</small>
-            )}
-          </section>
+          <ApplicationGuide p={p} />
+          {(!p.guide || sources.length > 0) && (
+            <section className="r-sources" id="documentos">
+              <h2>Documentos oficiales</h2>
+              {sources.map(({ href, label }) => (
+                <a target="_blank" rel="noreferrer" key={href} href={href}>
+                  <FileText size={22} />
+                  <div>
+                    <b>{label}</b>
+                    <small>{new URL(href).hostname}</small>
+                  </div>
+                  <ExternalLink size={17} />
+                </a>
+              ))}
+              {!sources.length && (
+                <p>No hay enlaces publicados en esta ficha. Consulta el portal de empleo de {p.organism}.</p>
+              )}
+              {!offer(p) && !hasBases(p) && sources.length > 0 && (
+                <small>Sin enlace directo a las bases. Comprueba los documentos del organismo.</small>
+              )}
+            </section>
+          )}
           <h2>Datos del proceso</h2>
           <dl className="r-facts">
             {facts.map(([k, v]) => (
@@ -1464,6 +1620,7 @@ function Detail() {
         </div>
         <aside>
           <Checklist key={p.id + summary(p)} p={p} />
+          <StudyGuide p={p} />
           <div className="r-study">
             <GraduationCap size={26} />
             <h2>Prepara tu oposición</h2>
@@ -1476,7 +1633,11 @@ function Detail() {
       </div>
       {next.length > 0 && (
         <section className="r-related">
-          <h2>También te puede interesar</h2>
+          <h2>
+            {activeAlternatives.length
+              ? 'Turno libre en plazo · ' + familyLabel(family(p))
+              : 'También te puede interesar'}
+          </h2>
           <div className="r-grid">
             {next.map((row) => (
               <Card p={row} key={row.id} />
@@ -1511,6 +1672,13 @@ function Personal({ compare = false }: { compare?: boolean }) {
     ['Publicación', (p) => p.published || 'Sin fecha'],
     ['Acceso', (p) => p.access || 'Consultar bases'],
     ['Examen', (p) => day(p.examDate) || 'Por confirmar'],
+    [
+      'Requisitos',
+      (p) => p.guide?.qualification || detailFor(p).qualification?.value || 'Consultar las bases',
+    ],
+    ['Tasa', (p) => p.guide?.fee || 'Consultar las bases'],
+    ['Distribución', (p) => p.guide?.allocation || 'Consultar las bases'],
+    ['Temario', (p) => (hasProgram(p) ? 'Disponible' : 'Sin enlace directo')],
     ['Bases', (p) => (hasBases(p) ? 'Disponibles' : 'Sin enlace directo')],
   ];
   return (
@@ -1527,6 +1695,7 @@ function Personal({ compare = false }: { compare?: boolean }) {
           ? 'Compara hasta tres procesos. Confirma los plazos en los documentos oficiales.'
           : 'Tus fichas se guardan en este navegador.'}
       </p>
+      {!compare && list.length > 0 && <SavedUpdates rows={list} />}
       {!list.length ? (
         <div className="r-empty">
           {compare ? <GitCompareArrows /> : <Bookmark />}
@@ -1588,11 +1757,18 @@ function Personal({ compare = false }: { compare?: boolean }) {
                   <th>Documentos</th>
                   {list.map((p) => (
                     <td key={p.id}>
-                      {links(p)
-                        .slice(0, 2)
-                        .map((d) => (
-                          <DocumentLink {...d} key={d.href} />
-                        ))}
+                      {(p.guide
+                        ? [
+                            { label: 'Bases', href: p.guide.bases },
+                            {
+                              label: 'Temario' + (p.guide.page ? ' · p. ' + p.guide.page : ''),
+                              href: p.guide.program,
+                            },
+                          ]
+                        : links(p).slice(0, 2)
+                      ).map((d) => (
+                        <DocumentLink {...d} key={d.label + d.href} />
+                      ))}
                       <Link to={processPath(p)} state={{ back: '/comparar' }}>
                         Ver ficha
                       </Link>
@@ -1670,6 +1846,7 @@ function Footer({ status }: { status: CatalogueState }) {
 }
 export function Radar({ status, secondary }: { status: CatalogueState; secondary: ReactNode }) {
   useMadridDay();
+  useSavedBaseline();
   const { pathname } = useLocation();
   const page = pathname.replace(/\/$/, '') || '/';
   const gated = (node: ReactNode) => (records.length ? node : <CatalogState status={status} />);

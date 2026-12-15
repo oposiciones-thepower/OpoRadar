@@ -1,4 +1,4 @@
-import {inReviewedPeriod,reviewedWindow,type WindowReview} from './window-review';
+import {inReviewedPeriod,reviewedWindow,type WindowReview,type Guide} from './window-review';
 import {reviewedLocation} from './location-review';
 import {bodyGuides,bodyGuidePath,bodyDescription} from './body-guides';
 import sample from './data/catalogue.json';
@@ -10,7 +10,7 @@ import fromDb from './data/catalogue.db.json';
 // VITE_CATALOGUE=db usa el export de la BD de OpoRadar (scripts/export-db-catalogue.mjs); por defecto, la muestra revisada de 30 fichas.
 const snapshot = (import.meta.env.VITE_CATALOGUE === 'db' ? fromDb : sample) as typeof sample;
 
-export type Process = typeof sample.records[number] & {windowReview?:WindowReview;searchRegion?:string;publicId?:string;publicationStatus?:PublicationStatus;applicationStatus?:ApplicationStatus;applicationStart?:string|null;applicationEnd?:string|null;verifiedAt?:string|null;approvedAt?:string|null;approvalVersion?:string|null;coordinates?:{lat:number;lon:number;source?:string}|null;title?:string;examDate?:string|null};
+export type Process = typeof sample.records[number] & {guide?:Guide;windowReview?:WindowReview;searchRegion?:string;publicId?:string;publicationStatus?:PublicationStatus;applicationStatus?:ApplicationStatus;applicationStart?:string|null;applicationEnd?:string|null;verifiedAt?:string|null;approvedAt?:string|null;approvalVersion?:string|null;coordinates?:{lat:number;lon:number;source?:string}|null;title?:string;examDate?:string|null};
 export let records:Process[] = approvedMode?[]:snapshot.records;
 export let catalogueVersion=0;
 export let catalogueGeneratedAt:string|null=null;
@@ -70,6 +70,12 @@ export const guides = [
 export function metadata(pathname: string) {
   const path = pathname.replace(/\/$/, '') || '/';
   const process = records.find(record => processPath(record) === path);
+  if(process&&productionMode){
+    const place=process.municipality||process.searchRegion||process.region||process.organism;
+    const lead=process.processKind==='bolsa'?'Bolsa con examen':process.type==='oferta'?'Oferta':'Convocatoria';
+    const seats=process.processKind!=='bolsa'&&process.seats?process.seats+(process.seats===1?' plaza de ':' plazas de '):'';
+    return {title:lead+' de '+seats+process.category+' en '+place+' | OpoRadar',description:process.organism+' · '+process.id+'. '+(process.guide?'Bases, temario, requisitos y solicitud. ':'Consulta las publicaciones oficiales. ')+(process.guide?.allocation||'')};
+  }
   if (process) return { title: `${process.category} · ${process.municipality} | OpoRadar`, description: `Ficha ${process.id}: plazas, bases, programa oficial y seguimiento de ${process.organism}. ${productionMode?'Catálogo de empleo público':'Muestra local del registro'}; consulta la fuente oficial.` };
   if(productionMode&&/^\/convocatorias\/opo-\d+$/.test(path)&&!catalogueGeneratedAt)return{title:'Ficha de empleo público | OpoRadar',description:'Consulta plazas, bases, fechas y publicaciones del organismo convocante.'};
   const bodyGuide = bodyGuides.find(g=>bodyGuidePath(g)===path);
@@ -78,9 +84,9 @@ export function metadata(pathname: string) {
   if (guide) return { title: `${guide.title} | OpoRadar`, description: guide.excerpt };
   if (path.startsWith('/oposiciones/')) {
     const parts = path.split('/');
-    const region = regions.find(r => regionSlug(r) === parts[2]);
+    const region = productionMode ? records.map(p=>p.searchRegion||p.region).find(r=>r&&(regionSlug(r)===parts[2]||slug(r)===parts[2])) : regions.find(r => regionSlug(r) === parts[2]);
     if (region && parts.length === 3) return {title:`Oposiciones administrativas en ${region} | OpoRadar`,description:`Procesos del catálogo de ${region}: plazas, bases y seguimiento con fuentes oficiales.`};
-    const city = municipalities.find(name => slug(name) === parts[3] && cityRegion(name) === region);
+    const city = productionMode ? records.find(p=>(p.searchRegion||p.region)===region && slug(p.municipality)===parts[3])?.municipality : municipalities.find(name => slug(name) === parts[3] && cityRegion(name) === region);
     if (city && (!parts[4] || ['administrativo','auxiliar-administrativo'].includes(parts[4])) && parts.length <= 5) return { title: `${parts[4] ? familyLabel(parts[4]) : 'Oposiciones administrativas'} en ${city} | OpoRadar`, description: `Consulta los procesos de ${city}: bases, programa oficial, estado y documentos. Datos pendientes señalados, sin inventar plazos.` };
   }
   const pages: Record<string, [string, string]> = {
