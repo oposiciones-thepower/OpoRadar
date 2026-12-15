@@ -110,3 +110,118 @@ test('no display of real-time, unverified openings or sample materials on public
   ])
     assert.doesNotMatch(render(route), /\b(?:sandbox|muestra|preview|simuladas?|demo)\b/i);
 });
+
+import { isApplicationOpen } from '../.prerender/prerender.js';
+import { readFileSync } from 'node:fs';
+const verified = JSON.parse(
+  readFileSync(new URL('../src/public-site/data/reviewed-windows.json', import.meta.url)),
+);
+const locationRows = JSON.parse(
+  readFileSync(new URL('../src/public-site/data/reviewed-locations.json', import.meta.url)),
+);
+function loadRows(rows) {
+  applyApprovedCatalogue({ records: rows, generatedAt: '2026-12-15T10:00:00Z' });
+}
+function publicRow(id) {
+  const w = verified[id];
+  return {
+    ...item,
+    id,
+    organism: w.organism,
+    category: w.category,
+    seats: w.seats,
+    published: w.published,
+    applicationEnd: w.priorEnd,
+    portal: w.document,
+    documents: [],
+  };
+}
+test('evidence joins only live convocatorias; starts and ends inclusive; no made-up deadline', () => {
+  loadRows(Object.keys(verified).map(publicRow));
+  for (const p of records) {
+    const w = verified[p.id];
+    assert.equal(isApplicationOpen(p, '2026-12-15'), true, p.id);
+    assert.equal(isApplicationOpen(p, w.start), true, p.id);
+    assert.equal(isApplicationOpen(p, w.through), true, p.id);
+    assert.equal(isApplicationOpen(p, '2026-11-01'), false);
+    assert.equal(isApplicationOpen(p, '2027-01-14'), false);
+    assert.equal(p.applicationEnd, w.end);
+    if (w.basis === 'rule') assert.equal(p.applicationEnd, null);
+    if (w.pool) {
+      assert.equal(p.processKind, 'bolsa');
+      assert.equal(p.seats, null);
+    }
+  }
+  assert.equal(records.find((p) => p.id === 'OPO-1812').published, '08/12/2026');
+  assert.equal(records.find((p) => p.id === 'OPO-1812').applicationEnd, '2026-12-30');
+  assert.equal(
+    isApplicationOpen(
+      records.find((p) => p.id === 'OPO-1758'),
+      '2026-12-16',
+    ),
+    false,
+  );
+  assert.equal(results('acceso=interna').length, 6);
+  assert.equal(results('bolsa=1').length, 2);
+});
+test('upstream corrections, disappearance, withdrawal and reuse of ids defeat an earlier join', () => {
+  const row = publicRow('OPO-1758');
+  for (const change of [
+    { type: 'oferta' },
+    { organism: 'Otro' },
+    { seats: 1 },
+    { published: '2026-12-01' },
+    { category: 'Otro' },
+    { portal: 'https://example.org/other' },
+    { approvedAt: '2026-12-16T00:00:00Z' },
+    { applicationStatus: 'closed' },
+    { applicationEnd: '2026-12-14' },
+    { documents: [{ label: 'Suspensión', text: '', links: [] }] },
+  ]) {
+    loadRows([{ ...row, ...change }]);
+    assert.equal(records[0].windowReview, undefined);
+    assert.equal(isApplicationOpen(records[0], '2026-12-15'), false);
+  }
+  loadRows([]);
+  assert.equal(records.length, 0);
+});
+test('every reviewed code resolves and belongs to one CCAA, never map a provincial seat as a vacancy', () => {
+  loadRows([
+    ...Object.entries(locationRows).map(([id, [municipality, province, region, organism]]) => ({
+      ...item,
+      id,
+      municipality,
+      province,
+      region,
+      organism,
+    })),
+    {
+      ...item,
+      id: 'OPO-900020',
+      municipality: 'Palencia',
+      province: 'Palencia',
+      region: 'Castilla y León',
+      organism: 'Diputación Provincial de Palencia',
+    },
+    {
+      ...item,
+      id: 'OPO-900021',
+      municipality: '',
+      province: 'Madrid',
+      region: 'Madrid',
+      organism: 'Ayuntamiento de Getafe',
+    },
+  ]);
+  for (const p of records) {
+    assert(p.searchRegion, p.id);
+    assert.equal(!!pointFor(p), p.id !== 'OPO-900020', p.id);
+  }
+  assert.equal(results('cobertura=territorial').length, 1);
+  assert.equal(records.find((p) => p.id === 'OPO-425').province, 'Huelva');
+  assert.equal(records.find((p) => p.id === 'OPO-1322').searchRegion, 'Aragón');
+  assert.equal(records.find((p) => p.id === 'OPO-853').province, 'Tarragona');
+  assert.equal(records.at(-1).municipality, 'Getafe');
+  loadRows([{ ...item, id: 'OPO-425' }]);
+  assert.equal(records[0].municipality, 'Guadarrama');
+  loadRows(entries);
+});

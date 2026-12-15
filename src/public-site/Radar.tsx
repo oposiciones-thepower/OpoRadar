@@ -52,6 +52,8 @@ import type { CatalogueState } from './approved-client';
 import { filterRecords, isoDate, deadline, detailFor } from './journey';
 import { relatedProcesses } from './review';
 import { discoveryResults, institutionOptions, scopeOptions } from './discovery';
+import { reach } from './location-review';
+import { accessKind } from './journey';
 import { regionName, provinceName } from './territory-names';
 import { GeoSearchMap } from './GeoSearchMap';
 import { geographicResults, pointFor, decodeZone, encodeZone, decodeBounds } from './geo';
@@ -78,11 +80,38 @@ const summary = (p: Process) =>
     : isApplicationOpen(p)
       ? 'Inscripción abierta'
       : p.applicationStatus === 'closed' ||
-          (p.applicationStatus === 'open' && (deadline(p) || '9999') < todayMadrid())
+          ((p.applicationStatus === 'open' || p.windowReview) && (deadline(p) || '9999') < todayMadrid())
         ? 'Plazo cerrado'
         : p.applicationStatus === 'not_open'
           ? 'Plazo no abierto'
           : 'Plazo por confirmar';
+const closingText = (p: Process) => {
+  if (!isApplicationOpen(p))
+    return !offer(p) && deadline(p) && summary(p) === 'Plazo por confirmar'
+      ? 'Fin: ' + day(deadline(p)) + ' · por confirmar'
+      : summary(p);
+  const end = deadline(p);
+  if (!end) return 'En plazo · cierre por confirmar';
+  const computed = p.windowReview?.basis === 'computed';
+  return end === todayMadrid()
+    ? computed
+      ? 'Cierre previsto hoy'
+      : 'Cierra hoy'
+    : (computed ? 'Cierre previsto: ' : 'Hasta el ') + day(end);
+};
+function useMadridDay() {
+  const [date, setDate] = useState(todayMadrid);
+  useEffect(() => {
+    const refresh = () => setDate(todayMadrid());
+    const timer = window.setInterval(refresh, 30_000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+  return date;
+}
 const links = (p: Process) => {
   const used = new Set<string>(),
     out: { label: string; href: string }[] = [];
@@ -96,6 +125,7 @@ const links = (p: Process) => {
   const priority = (label: string) => (label === 'Bases' ? 0 : label === 'Convocatoria' ? 1 : 2);
   for (const d of [...p.documents].sort((a, b) => priority(a.label) - priority(b.label)))
     for (const href of d.links) add(href, d.label);
+  if (p.windowReview) add(p.windowReview.source, 'Plazo de solicitud');
   add(p.portal, 'Fuente oficial');
   return out;
 };
@@ -326,15 +356,31 @@ function Finder({
   );
 }
 
-function Atlas({ initial = '' }: { initial?: string }) {
+function Atlas({
+  initial = '',
+  items = records,
+  onArea,
+}: {
+  initial?: string;
+  items?: Process[];
+  onArea?: (name: string) => void;
+}) {
   const [selected, select] = useState(initial),
     [hover, peek] = useState('');
   const totals = useMemo(() => {
     const m = new Map<string, number>();
-    records.forEach((p) => m.set(territoryOf(p), (m.get(territoryOf(p)) || 0) + 1));
+    items.forEach((p) => m.set(territoryOf(p), (m.get(territoryOf(p)) || 0) + 1));
     return m;
-  }, [records]);
-  const current = hover || selected;
+  }, [items]);
+  const current = hover && (!onArea || totals.get(hover)) ? hover : selected;
+  const choose = (name: string) => {
+    if (onArea) {
+      if (!totals.get(name) && name !== selected) return;
+      onArea(name);
+      return;
+    }
+    select(name);
+  };
   const tone = (n: number) =>
     n >= 100
       ? '#009970'
@@ -370,7 +416,7 @@ function Atlas({ initial = '' }: { initial?: string }) {
               strokeLinejoin="round"
               onMouseEnter={() => peek(s.name)}
               onMouseLeave={() => peek('')}
-              onClick={() => select(s.name)}
+              onClick={() => choose(s.name)}
             />
           ))}
         </g>
@@ -393,16 +439,17 @@ function Atlas({ initial = '' }: { initial?: string }) {
               role="button"
               aria-label={s.name + ': ' + count(n)}
               aria-pressed={selected === s.name}
-              tabIndex={0}
+              aria-disabled={!!onArea && !n}
+              tabIndex={onArea && !n ? -1 : 0}
               onFocus={() => peek(s.name)}
               onBlur={() => peek('')}
               onMouseEnter={() => peek(s.name)}
               onMouseLeave={() => peek('')}
-              onClick={() => select(s.name)}
+              onClick={() => choose(s.name)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  select(s.name);
+                  choose(s.name);
                 }
               }}
             >
@@ -421,7 +468,7 @@ function Atlas({ initial = '' }: { initial?: string }) {
         })}
       </svg>
       <div className="r-atlas-label" aria-live="polite">
-        {selected ? (
+        {selected && !onArea ? (
           <Link className="r-btn" to={hrefFor({ ccaa: selected })}>
             <MapPin size={16} />
             {selected} · Ver {count(totals.get(selected) || 0)}
@@ -434,7 +481,9 @@ function Atlas({ initial = '' }: { initial?: string }) {
         ) : (
           <span>
             <MousePointerClick size={17} />
-            Selecciona una comunidad para ver sus fichas
+            {onArea
+              ? 'Elige una comunidad para filtrar la lista'
+              : 'Selecciona una comunidad para ver sus fichas'}
           </span>
         )}
       </div>
@@ -501,7 +550,10 @@ function DocumentLink({ href, label }: { href: string; label: string }) {
 }
 function Card({ p, locate, selected = false }: { p: Process; locate?: () => void; selected?: boolean }) {
   const loc = useLocation();
-  const doc = links(p)[0];
+  const doc =
+    p.windowReview && isApplicationOpen(p)
+      ? { label: 'Ver plazo', href: p.windowReview.source }
+      : links(p)[0];
   return (
     <article id={'ficha-' + p.id} className={'r-card' + (selected ? ' targeted' : '')}>
       <div className="r-meta">
@@ -532,11 +584,11 @@ function Card({ p, locate, selected = false }: { p: Process; locate?: () => void
             {where(p)}
           </span>
         )}
+        {accessKind(p) !== 'pendiente' && <span className="r-turn">{p.access}</span>}
+        {!pointFor(p) && <span>{reach(p)}</span>}
         <span className={isApplicationOpen(p) ? 'open' : ''}>
           <CalendarDays size={15} />
-          {!offer(p) && deadline(p) && summary(p) === 'Plazo por confirmar'
-            ? 'Fin: ' + day(deadline(p)) + ' · por confirmar'
-            : summary(p)}
+          {closingText(p)}
         </span>
       </div>
       <div className="r-bar">
@@ -573,14 +625,25 @@ function CatalogState({ status }: { status: CatalogueState }) {
 function Home({ status }: { status: CatalogueState }) {
   const nav = useNavigate(),
     [tab, view] = useState('');
-  const latest = useMemo(
-    () =>
-      records
-        .filter((p) => !tab || p.type === tab)
-        .sort(byNewest)
-        .slice(0, 3),
-    [tab, records],
+  const date = useMadridDay();
+  const active = useMemo(
+    () => radarResults(new URLSearchParams('plazo=abierto&orden=cierre')),
+    [date, records],
   );
+  const choice = !active.length && tab !== 'oferta' ? 'todas' : tab || 'abierto';
+  const latest = (
+    choice === 'abierto'
+      ? active
+      : choice === 'libre' || choice === 'interna'
+        ? active.filter((p) => accessKind(p) === choice)
+        : records.filter((p) => choice === 'todas' || p.type === choice).sort(byNewest)
+  ).slice(0, 3);
+  const target =
+    choice === 'todas'
+      ? '/convocatorias'
+      : choice === 'oferta'
+        ? hrefFor({ tipo: 'oferta' })
+        : hrefFor({ plazo: 'abierto', orden: 'cierre', ...(choice !== 'abierto' ? { acceso: choice } : {}) });
   return (
     <>
       <section className="r-hero">
@@ -601,8 +664,15 @@ function Home({ status }: { status: CatalogueState }) {
             </p>
             <Finder onGo={(s) => nav(s.value ? hrefFor({ [s.key]: s.value }) : '/convocatorias')} />
             <div className="r-quick">
-              <span>Explora</span>
-              {['Madrid', 'Andalucía', 'Cataluña', 'Galicia'].map((name) => (
+              {active.length > 0 ? (
+                <Link className="r-hot" to={hrefFor({ plazo: 'abierto', orden: 'cierre' })}>
+                  <CalendarDays size={15} />
+                  {active.length} en plazo
+                </Link>
+              ) : (
+                <span>Explora</span>
+              )}
+              {['Madrid', 'Andalucía', 'Cataluña'].map((name) => (
                 <Link key={name} to={hrefFor({ ccaa: regionName(name) })}>
                   {name}
                 </Link>
@@ -614,19 +684,27 @@ function Home({ status }: { status: CatalogueState }) {
       </section>
       <div className="r-wrap r-latest">
         <div className="r-row">
-          <h2>Últimas publicaciones</h2>
-          <Link to="/convocatorias">
+          <h2>{active.length ? '¿Dónde me puedo presentar?' : 'Últimas publicaciones'}</h2>
+          <Link to={target}>
             Ver todas
             <ChevronRight size={18} />
           </Link>
         </div>
         <div className="r-tabs">
           {[
-            ['', 'Todas'],
-            ['convocatoria', 'Convocatorias'],
+            ...(active.length
+              ? [
+                  ['abierto', 'En plazo · ' + active.length],
+                  ...[
+                    ['libre', 'Turno libre'],
+                    ['interna', 'Promoción interna'],
+                  ].filter(([key]) => active.some((p) => accessKind(p) === key)),
+                ]
+              : []),
             ['oferta', 'Ofertas'],
+            ['todas', 'Todas'],
           ].map(([value, label]) => (
-            <button key={value} aria-pressed={tab === value} onClick={() => view(value)}>
+            <button key={value} aria-pressed={choice === value} onClick={() => view(value)}>
               {label}
             </button>
           ))}
@@ -680,8 +758,10 @@ const filters: Record<string, readonly (readonly string[])[]> = {
     ['2', '6 a 19 plazas'],
     ['3', '20 plazas o más'],
   ],
+  escala: [['territorio', 'Por comunidad']],
+  cobertura: [['territorial', 'Otros ámbitos']],
   plazo: [
-    ['pendiente', 'Cierre próximo sin confirmar'],
+    ['pendiente', 'Cierre pendiente de confirmar'],
     ['abierto', 'Inscripción abierta'],
     ['cerrado', 'Plazo cerrado'],
     ['verificar', 'Por confirmar'],
@@ -720,11 +800,15 @@ export function radarResults(params: URLSearchParams) {
   if (alias) next.delete('q');
   return discoveryResults(filterRecords(next), next).filter((p) => {
     if ((region && territoryOf(p) !== region) || (alias && territoryOf(p) !== alias)) return false;
-    if ((next.get('bases') && !hasBases(p)) || (next.get('bolsa') && p.processKind !== 'bolsa'))
-      return false;
+    if (next.get('cobertura') === 'territorial' && pointFor(p)) return false;
+    if ((next.get('bases') && !hasBases(p)) || (next.get('bolsa') && p.processKind !== 'bolsa')) return false;
     switch (next.get('plazo')) {
       case 'pendiente':
-        return !offer(p) && p.applicationStatus === 'unverified' && !!deadline(p) && deadline(p)! >= today;
+        return (
+          !offer(p) &&
+          p.applicationStatus === 'unverified' &&
+          (isApplicationOpen(p) ? !deadline(p) : !!deadline(p) && deadline(p)! >= today)
+        );
       case 'abierto':
         return isApplicationOpen(p);
       case 'cerrado':
@@ -744,7 +828,17 @@ function Explorer() {
     [selected, select] = useState(''),
     [limit, more] = useState(12);
   const view = get('modo') === 'lista' ? 'lista' : 'mapa';
-  const base = useMemo(() => radarResults(params), [records, params]);
+  const date = useMadridDay();
+  const base = useMemo(() => radarResults(params), [records, params, date]);
+  const inPeriod = useMemo(() => {
+    const others = new URLSearchParams(params);
+    others.set('plazo', 'abierto');
+    return geographicResults(
+      radarResults(others),
+      decodeZone(get('zona')),
+      get('zona') ? null : decodeBounds(get('vista')),
+    ).length;
+  }, [records, params, date]);
   const zone = useMemo(() => decodeZone(get('zona')), [params]);
   const result = useMemo(
     () => geographicResults(base, zone, zone ? null : decodeBounds(get('vista'))),
@@ -795,7 +889,9 @@ function Explorer() {
       </label>
     );
   }
-  const chips = Array.from(params.entries()).filter(([k, v]) => v && !['orden', 'modo', 'q'].includes(k));
+  const chips = Array.from(params.entries()).filter(
+    ([k, v]) => v && !['orden', 'modo', 'q', 'escala'].includes(k),
+  );
   function choose(s: Suggestion) {
     if (['ccaa', 'municipio', 'provincia'].includes(s.key))
       update({ zona: '', vista: '', ccaa: '', provincia: '', municipio: '', q: '', [s.key]: s.value });
@@ -806,7 +902,11 @@ function Explorer() {
     select('');
     more(12);
   };
-  const mapOnly = view === 'mapa' && mapped.length === 0 && !(zone || get('vista'));
+  const showArea =
+    !(zone || get('vista')) && (get('escala') === 'territorio' || (!mapped.length && !!result.length));
+  const other = result.length - mapped.length;
+  const nonMunicipal = get('cobertura') === 'territorial';
+  const counted = result.filter((p) => territoryOf(p)).length;
   return (
     <div className="r-work">
       <div className="r-wrap">
@@ -888,21 +988,51 @@ function Explorer() {
         <div className="r-counts">
           <strong role="status">{count(result.length, 'resultado')}</strong>
           <div className="r-shortcuts">
+            <button
+              aria-pressed={get('plazo') === 'abierto'}
+              onClick={() =>
+                update({
+                  plazo: get('plazo') === 'abierto' ? '' : 'abierto',
+                  orden: get('plazo') === 'abierto' ? '' : 'cierre',
+                })
+              }
+            >
+              <CalendarDays size={15} />
+              {inPeriod ? 'En plazo · ' + inPeriod : 'En plazo'}
+            </button>
             <button aria-pressed={!!get('bases')} onClick={() => change('bases', get('bases') ? '' : '1')}>
               <FileText size={15} />
               Con bases
             </button>
-            <button
-              aria-pressed={get('plazo') === 'pendiente'}
-              onClick={() => change('plazo', get('plazo') === 'pendiente' ? '' : 'pendiente')}
-            >
-              <CalendarDays size={15} />
-              Próximos cierres sin confirmar
-            </button>
+            {(['libre', 'interna'] as const).map((key) => (
+              <button
+                key={key}
+                aria-pressed={get('acceso') === key}
+                onClick={() => change('acceso', get('acceso') === key ? '' : key)}
+              >
+                {key === 'libre' ? 'Turno libre' : 'Promoción interna'}
+              </button>
+            ))}
           </div>
           {field('orden', 'Más recientes')}
         </div>
-        <div className={'r-results ' + view + (mapOnly ? ' unmapped' : '')}>
+        {get('plazo') === 'abierto' && result.length > 0 && (
+          <p className="r-evidence">
+            <strong>En plazo a {day(date)}.</strong>{' '}
+            {[
+              [result.filter((p) => p.windowReview?.basis === 'literal').length, 'con cierre publicado'],
+              [
+                result.filter((p) => p.windowReview?.basis === 'computed').length,
+                'con cierre calculado según las bases',
+              ],
+              [result.filter((p) => isApplicationOpen(p) && !deadline(p)).length, 'con cierre por confirmar'],
+            ]
+              .filter(([n]) => n)
+              .map(([n, label]) => n + ' ' + label)
+              .join(' · ')}
+          </p>
+        )}
+        <div className={'r-results ' + view}>
           <div className="r-list">
             {result.slice(0, limit).map((p) => (
               <Card
@@ -910,7 +1040,7 @@ function Explorer() {
                 key={p.id}
                 selected={p.id === selected}
                 locate={
-                  view === 'mapa' && pointFor(p)
+                  view === 'mapa' && !showArea && pointFor(p)
                     ? () => {
                         select(p.id);
                         if (window.innerWidth <= 900)
@@ -932,7 +1062,7 @@ function Explorer() {
                 <h2>No hay coincidencias</h2>
                 <p>
                   {get('plazo') === 'abierto'
-                    ? 'No hay inscripciones confirmadas para esta búsqueda. Puedes consultar otras fechas en las bases oficiales.'
+                    ? 'No hemos podido acreditar plazos abiertos con estos filtros. Prueba otra zona o consulta las fechas en las bases.'
                     : 'Prueba otra localidad o amplía la zona de búsqueda.'}
                 </p>
                 <button className="r-btn" onClick={clear}>
@@ -943,14 +1073,59 @@ function Explorer() {
           </div>
           {view === 'mapa' && (
             <aside className="r-map">
-              {mapOnly ? (
-                <div className="r-empty">
-                  <MapPin />
-                  <h3>Sin ubicación municipal</h3>
-                  <p>Estas fichas no tienen un municipio confirmado. Puedes consultarlas en la lista.</p>
-                  <button className="r-btn" onClick={() => update({ modo: 'lista' })}>
-                    Ver lista
-                  </button>
+              <div className="r-layers" role="group" aria-label="Nivel del mapa">
+                <button
+                  aria-pressed={!showArea}
+                  disabled={!mapped.length && !nonMunicipal && !!result.length}
+                  onClick={() => update({ escala: '', cobertura: '' })}
+                >
+                  Municipios{!nonMunicipal ? ' · ' + mapped.length : ''}
+                </button>
+                <button
+                  aria-pressed={showArea}
+                  onClick={() => update({ escala: 'territorio', zona: '', vista: '', cobertura: '' })}
+                >
+                  Por comunidad{!(zone || get('vista') || nonMunicipal) ? ' · ' + counted : ''}
+                </button>
+              </div>
+              {nonMunicipal ? (
+                <button
+                  className="r-area-link"
+                  onClick={() => update({ cobertura: '', escala: 'territorio' })}
+                >
+                  Incluir también las fichas municipales
+                </button>
+              ) : other > 0 ? (
+                <button
+                  className="r-area-link"
+                  onClick={() =>
+                    update({ cobertura: 'territorial', escala: 'territorio', zona: '', vista: '' })
+                  }
+                >
+                  Otros ámbitos · Ver {count(other)} <ChevronRight size={14} />
+                </button>
+              ) : null}
+              {showArea ? (
+                <div className="r-area-view">
+                  <Atlas
+                    key={loc.search}
+                    items={result}
+                    initial={get('ccaa')}
+                    onArea={(ccaa) =>
+                      update({
+                        ccaa: get('ccaa') === ccaa ? '' : ccaa,
+                        provincia: '',
+                        municipio: '',
+                        escala: 'territorio',
+                      })
+                    }
+                  />
+                  <p>
+                    {count(counted)} por comunidad. Incluye convocatorias de ámbito provincial, autonómico e
+                    insular.{' '}
+                    {counted < result.length &&
+                      count(result.length - counted) + ' sin comunidad identificada.'}
+                  </p>
                 </div>
               ) : (
                 <>
@@ -985,8 +1160,16 @@ function Explorer() {
                     </div>
                   )}
                   <p>
-                    {mapped.length} de {result.length} fichas con ubicación municipal. No indica la sede de
-                    examen.
+                    {count(mapped.length)} con referencia municipal, no sede de examen. Al dibujar solo se
+                    incluyen fichas con punto.
+                    {(zone || get('vista')) && (
+                      <button
+                        className="r-area-link"
+                        onClick={() => update({ zona: '', vista: '', escala: 'territorio' })}
+                      >
+                        Ampliar a todos los ámbitos
+                      </button>
+                    )}
                   </p>
                 </>
               )}
@@ -1168,7 +1351,7 @@ function Detail() {
     end = deadline(p),
     closed = summary(p) === 'Plazo cerrado';
   const facts = [
-    ['Publicación', p.published || 'Sin fecha'],
+    [p.windowReview ? 'Publicación oficial' : 'Fecha del registro', p.published || 'Sin fecha'],
     ['Plazas', seats(p)],
     ['Localización', where(p)],
     ['Acceso', !p.access || /verificar|no disponible/i.test(p.access) ? 'Consultar las bases' : p.access],
@@ -1219,19 +1402,34 @@ function Detail() {
               <h2>{summary(p)}</h2>
               {!offer(p) && end && (
                 <b>
-                  {p.applicationStart ? 'Del ' + day(p.applicationStart) + ' al ' : 'Fin registrado: '}
+                  {p.windowReview?.basis === 'computed'
+                    ? 'Desde el ' + day(p.applicationStart) + ' · Cierre previsto: '
+                    : p.applicationStart
+                      ? 'Del ' + day(p.applicationStart) + ' al '
+                      : 'Fin registrado: '}
                   {day(end)}
                 </b>
               )}
-              <p>
-                {offer(p)
-                  ? 'Esta oferta anuncia plazas. Busca la convocatoria antes de presentar tu solicitud.'
-                  : closed
-                    ? 'El proceso puede seguir en curso. Consulta las listas, los exámenes y las resoluciones del organismo.'
-                    : isApplicationOpen(p)
-                      ? 'Comprueba las condiciones y posibles cambios antes de inscribirte.'
-                      : 'Confirma las fechas y posibles rectificaciones en la publicación oficial antes de inscribirte.'}
-              </p>
+              {p.windowReview ? (
+                <>
+                  {!end && <b>Desde el {day(p.applicationStart)} · Cierre por confirmar</b>}
+                  <p>{p.windowReview.note}</p>
+                  <a className="r-source-link" target="_blank" rel="noreferrer" href={p.windowReview.source}>
+                    Consultar el plazo oficial <ExternalLink size={15} />
+                  </a>
+                  <small>Revisión documental: 15/12/2026</small>
+                </>
+              ) : (
+                <p>
+                  {offer(p)
+                    ? 'Esta oferta anuncia plazas. Busca la convocatoria antes de presentar tu solicitud.'
+                    : closed
+                      ? 'El proceso puede seguir en curso. Consulta las listas, los exámenes y las resoluciones del organismo.'
+                      : isApplicationOpen(p)
+                        ? 'Comprueba las condiciones y posibles cambios antes de inscribirte.'
+                        : 'Confirma las fechas y posibles rectificaciones en la publicación oficial antes de inscribirte.'}
+                </p>
+              )}
             </div>
           </section>
           <section className="r-sources" id="documentos">
@@ -1262,7 +1460,7 @@ function Detail() {
               </div>
             ))}
           </dl>
-          <DeadlineCalendar key={p.id} process={p} />
+          {!p.windowReview && <DeadlineCalendar key={p.id} process={p} />}
         </div>
         <aside>
           <Checklist key={p.id + summary(p)} p={p} />
@@ -1301,7 +1499,15 @@ function Personal({ compare = false }: { compare?: boolean }) {
     ['Plazas', seats],
     ['Lugar', where],
     ['Inscripción', summary],
-    ['Fin registrado', (p) => (offer(p) ? 'No aplica' : day(deadline(p)) || 'Por confirmar')],
+    [
+      'Cierre',
+      (p) =>
+        offer(p)
+          ? 'No aplica'
+          : deadline(p)
+            ? day(deadline(p)) + (p.windowReview?.basis === 'computed' ? ' (previsto)' : '')
+            : 'Por confirmar',
+    ],
     ['Publicación', (p) => p.published || 'Sin fecha'],
     ['Acceso', (p) => p.access || 'Consultar bases'],
     ['Examen', (p) => day(p.examDate) || 'Por confirmar'],
@@ -1463,6 +1669,7 @@ function Footer({ status }: { status: CatalogueState }) {
   );
 }
 export function Radar({ status, secondary }: { status: CatalogueState; secondary: ReactNode }) {
+  useMadridDay();
   const { pathname } = useLocation();
   const page = pathname.replace(/\/$/, '') || '/';
   const gated = (node: ReactNode) => (records.length ? node : <CatalogState status={status} />);

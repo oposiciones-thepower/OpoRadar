@@ -1478,12 +1478,7 @@
   .r-hero:before {
     mask-image: linear-gradient(transparent 25%, #0009 65%);
     background:
-      repeating-radial-gradient(
-        circle at 50% 71%,
-        transparent 0 48px,
-        #31897422 49px,
-        transparent 50px 60px
-      ),
+      repeating-radial-gradient(circle at 50% 71%, transparent 0 48px, #31897422 49px, transparent 50px 60px),
       radial-gradient(#16896830 0.85px, transparent 1.1px) 0 0 / 15px 15px;
   }
   .r-hero-copy {
@@ -2131,5 +2126,149 @@
     min-width: 32px;
     justify-content: center;
     gap: 0;
+  }
+}
+
+/* Plazos y cobertura geográfica */
+.r-quick a.r-hot,
+.r-quick a.r-hot:hover {
+  background: #005e4d;
+  color: white;
+  border-color: #005e4d;
+  gap: 6px;
+}
+.r-quick a.r-hot:hover {
+  background: #004839;
+}
+.r-latest .r-tabs {
+  flex-wrap: wrap;
+}
+.r-layers {
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 14px;
+  background: #edf3f1;
+  margin: 0 0 8px;
+}
+.r-layers button {
+  flex: 1;
+  padding: 9px 5px;
+  color: #214d48;
+  font-weight: 750;
+  font-size: 14px;
+  min-height: 40px;
+  border-radius: 11px;
+}
+.r-layers button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 2px 6px #123c3815;
+  color: #005947;
+}
+.r-layers button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.r-area-link,
+.r-source-link {
+  display: inline-flex;
+  align-items: center;
+  color: #006047;
+  font-size: 14px;
+  font-weight: 750;
+  gap: 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 4px 0 10px;
+}
+.r-map .r-area-view {
+  background: linear-gradient(180deg, #f6faf8, #f0faf7);
+  border-radius: 18px;
+  padding: 16px;
+}
+.r-area-view p,
+.r-evidence {
+  color: #48615d;
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 6px 0;
+}
+.r-evidence {
+  margin: 0 0 16px;
+}
+.r-area-view .r-spain {
+  max-height: min(480px, 52svh);
+}
+.r-area-view .r-atlas-label {
+  margin-top: 12px;
+  min-height: 30px;
+}
+.r-area-view .r-atlas-label span {
+  font-size: 14px;
+  background: none;
+  text-align: center;
+  padding: 0;
+}
+.r-context .r-turn {
+  font-weight: 750;
+  color: #254d47;
+}
+.r-deadline small {
+  display: block;
+  color: #405f56;
+  font-size: 13px;
+}
+.r-shortcuts {
+  flex-wrap: wrap;
+}
+.r-results .r-map:not(:has(.geo-map-drawing)) .geo-map-shell {
+  height: clamp(400px, calc(100svh - 264px), 750px);
+}
+@media (max-width: 980px) {
+  .r-counts {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .r-shortcuts {
+    order: 3;
+    flex: 0 0 100%;
+    margin: 0 0 4px;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 900px) {
+  .r-results .r-map:not(:has(.geo-map-drawing)) .geo-map-shell {
+    height: clamp(305px, 45svh, 478px);
+  }
+}
+@media (max-width: 600px) {
+  .r-hero .r-quick {
+    flex-wrap: wrap;
+  }
+  .r-layers button {
+    font-size: 13px;
+  }
+  .r-area-view .r-atlas {
+    max-width: 100%;
+  }
+  .r-area-view .r-spain {
+    max-height: 300px;
+  }
+  .r-latest .r-tabs button {
+    font-size: 13px;
+    padding: 9px 11px;
+  }
+  .r-quick a.r-hot svg {
+    display: none;
+  }
+  .r-counts .r-shortcuts button {
+    font-size: 13px;
+    min-height: 37px;
+  }
+  .r-latest .r-row h2 {
+    max-width: 70%;
+  }
+  .r-latest .r-row a {
+    white-space: nowrap;
   }
 }
